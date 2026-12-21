@@ -1,0 +1,81 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+  <modelVersion>4.0.0</modelVersion>
+
+  <parent>
+    <groupId>org.springframework.boot</groupId>
+    <artifactId>spring-boot-starter-parent</artifactId>
+    <version>4.2.1</version>
+    <relativePath/>
+  </parent>
+
+  <groupId>com.toggledoc</groupId>
+  <artifactId>toggle-doc</artifactId>
+  <version>1.0.0</version>
+  <name>Toggle Doc</name>
+  <description>Patient and provider portal demo for LaunchDarkly</description>
+
+  <properties>
+    <java.version>25</java.version>
+    <launchdarkly.version>7.20.0</launchdarkly.version>
+    <launchdarkly-ai.version>0.3.0</launchdarkly-ai.version>
+    <launchdarkly-observability.version>0.2.0</launchdarkly-observability.version>
+  </properties>
+
+  <dependencies>
+    <dependency>
+      <groupId>org.springframework.boot</groupId>
+      <artifactId>spring-boot-starter-webmvc</artifactId>
+    </dependency>
+    <dependency>
+      <groupId>com.launchdarkly</groupId>
+      <artifactId>launchdarkly-java-server-sdk</artifactId>
+      <version>${launchdarkly.version}</version>
+    </dependency>
+    <dependency>
+      <groupId>com.launchdarkly</groupId>
+      <artifactId>launchdarkly-java-server-sdk-ai</artifactId>
+      <version>${launchdarkly-ai.version}</version>
+      <!-- The server SDK jar already bundles a newer copy of these classes (com.launchdarkly.sdk.*).
+           Leaving the older 2.5.0 jar on the classpath breaks parsing of flag data. -->
+      <exclusions>
+        <exclusion>
+          <groupId>com.launchdarkly</groupId>
+          <artifactId>launchdarkly-java-sdk-common</artifactId>
+        </exclusion>
+      </exclusions>
+    </dependency>
+    <!-- Observability plugin (early access): exports traces, logs, metrics and errors to LaunchDarkly over
+         OTLP and records a span for every flag evaluation. Replaces launchdarkly-java-server-sdk-otel. -->
+    <dependency>
+      <groupId>com.launchdarkly</groupId>
+      <artifactId>launchdarkly-java-server-sdk-observability</artifactId>
+      <version>${launchdarkly-observability.version}</version>
+    </dependency>
+    <!-- Spring's Micrometer tracing creates a span per HTTP request; the OTel bridge hands those spans to
+         the plugin, so flag evaluations nest under the request that made them. -->
+    <dependency>
+      <groupId>org.springframework.boot</groupId>
+      <artifactId>spring-boot-starter-actuator</artifactId>
+    </dependency>
+    <dependency>
+      <groupId>org.springframework.boot</groupId>
+      <artifactId>spring-boot-micrometer-tracing-opentelemetry</artifactId>
+    </dependency>
+    <dependency>
+      <groupId>io.micrometer</groupId>
+      <artifactId>micrometer-tracing-bridge-otel</artifactId>
+    </dependency>
+  </dependencies>
+
+  <build>
+    <plugins>
+      <plugin>
+        <groupId>org.springframework.boot</groupId>
+        <artifactId>spring-boot-maven-plugin</artifactId>
+      </plugin>
+    </plugins>
+  </build>
+</project>
